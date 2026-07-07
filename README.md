@@ -52,3 +52,20 @@ You can verify the behavior with:
 ```bash
 go test ./...
 ```
+## FIXED
+# Technical Test - Fullstack Developer Internship (Stability Team)
+
+## 1. Issues Found
+1. **Incorrect Status Code**: In `handlers.go`, the `GetTask` endpoint returns a HTTP 200 status code when a task is not found, instead of a 404 Not Found.
+2. **Ignored Error Handling**: The `strconv.Atoi(idParam)` function in both `GetTask` and `DeleteTask` ignores errors. If a non-numeric string is passed as an ID, it fails silently.
+3. **Missing ID Generation**: In `store.go`, the `AddTask` function appends a new task without generating a unique ID.
+4. **Unsafe Slice Deletion**: In `store.go`, the `DeleteTask` function continues to loop after deleting an element from the slice, which can lead to slice bounds out of range panics or unexpected behavior.
+
+## 2. Fixes Implemented
+1. Updated `GetTask` to return `fiber.StatusNotFound` (404) when `task == nil`.
+2. Handled the `err` from `strconv.Atoi`. If an error occurs, the API now returns a `fiber.StatusBadRequest` (400) with an "invalid task ID" message.
+3. Modified the `AddTask` function to simulate an auto-increment feature by finding the highest current ID in the slice and adding 1 to the new task.
+4. Added a `break` statement inside the `DeleteTask` loop so it safely exits the loop immediately after the target task is deleted.
+
+## 3. Improvements Made
+* **Added Input Validation**: Implemented a validation check in the `CreateTask` endpoint (`POST /tasks`). The API now checks if the task `Title` is empty. If it is, it rejects the request and returns a 400 Bad Request status, ensuring data integrity before storing it in memory.
